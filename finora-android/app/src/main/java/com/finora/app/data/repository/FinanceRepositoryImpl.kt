@@ -713,6 +713,15 @@ class FinanceRepositoryImpl @Inject constructor(
         isActive = isActive
     )
 
+    private fun AccountEntity.toDomain() = Account(
+        id = accountId,
+        name = accountName,
+        type = accountType,
+        initialBalance = initialBalance,
+        currentBalance = currentBalance,
+        isActive = isActive
+    )
+
     private fun CategoryDto.toDomain() = Category(
         id = categoryId,
         name = categoryName,
@@ -726,6 +735,15 @@ class FinanceRepositoryImpl @Inject constructor(
         categoryId = id,
         categoryName = name,
         categoryType = type,
+        colorHex = colorHex,
+        icon = icon,
+        isActive = isActive
+    )
+
+    private fun CategoryEntity.toDomain() = Category(
+        id = categoryId,
+        name = categoryName,
+        type = categoryType,
         colorHex = colorHex,
         icon = icon,
         isActive = isActive
@@ -747,6 +765,18 @@ class FinanceRepositoryImpl @Inject constructor(
         transactionId = id,
         transactionDate = date,
         transactionType = type.apiValue,
+        categoryId = categoryId,
+        accountId = accountId,
+        amount = amount,
+        description = description,
+        referenceId = referenceId,
+        status = status
+    )
+
+    private fun TransactionEntity.toDomain() = Transaction(
+        id = transactionId,
+        date = transactionDate,
+        type = TransactionType.fromApi(transactionType),
         categoryId = categoryId,
         accountId = accountId,
         amount = amount,
