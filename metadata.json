@@ -1,0 +1,6 @@
+{
+  "name": "FINORA - Personal Finance Management",
+  "description": "FINORA native Android (Kotlin & Jetpack Compose) personal finance management project with Google Apps Script backend and Google Sheets database.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
