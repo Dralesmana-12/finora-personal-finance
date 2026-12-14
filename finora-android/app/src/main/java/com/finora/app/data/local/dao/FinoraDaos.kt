@@ -30,6 +30,9 @@ interface CategoryDao {
     @Query("SELECT * FROM cached_categories WHERE isActive = 1 ORDER BY categoryName ASC")
     fun observeActiveCategories(): Flow<List<CategoryEntity>>
 
+    @Query("SELECT * FROM cached_categories WHERE isActive = 1 ORDER BY categoryName ASC")
+    suspend fun getActiveCategories(): List<CategoryEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(categories: List<CategoryEntity>)
 
@@ -45,8 +48,17 @@ interface TransactionDao {
     @Query("SELECT * FROM cached_transactions ORDER BY transactionDate DESC LIMIT :limit")
     suspend fun getRecentTransactions(limit: Int = 20): List<TransactionEntity>
 
+    @Query("SELECT * FROM cached_transactions ORDER BY transactionDate DESC")
+    suspend fun getAllTransactions(): List<TransactionEntity>
+
+    @Query("SELECT * FROM cached_transactions WHERE transactionId = :transactionId LIMIT 1")
+    suspend fun getById(transactionId: String): TransactionEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(transactions: List<TransactionEntity>)
+
+    @Query("DELETE FROM cached_transactions WHERE transactionId = :transactionId")
+    suspend fun deleteById(transactionId: String)
 
     @Query("DELETE FROM cached_transactions")
     suspend fun clearAll()
@@ -62,6 +74,9 @@ interface PendingOperationDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun enqueue(operation: PendingOperationEntity)
+
+    @Query("UPDATE pending_operations SET retryCount = retryCount + 1, lastError = :error WHERE operationId = :operationId")
+    suspend fun updateFailure(operationId: String, error: String)
 
     @Query("DELETE FROM pending_operations WHERE operationId = :operationId")
     suspend fun deleteById(operationId: String)

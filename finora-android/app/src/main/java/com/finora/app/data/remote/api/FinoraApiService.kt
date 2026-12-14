@@ -17,6 +17,7 @@ import com.finora.app.data.remote.dto.DeleteSavingsGoalDataDto
 import com.finora.app.data.remote.dto.DeleteTransactionDataDto
 import com.finora.app.data.remote.dto.FinancialReportDataDto
 import com.finora.app.data.remote.dto.HealthDataDto
+import com.finora.app.data.remote.dto.ReconcileTransfersDataDto
 import com.finora.app.data.remote.dto.SavingsGoalItemDataDto
 import com.finora.app.data.remote.dto.SavingsGoalsListDataDto
 import com.finora.app.data.remote.dto.SyncOfflineResultDataDto
@@ -98,6 +99,9 @@ interface FinoraApiService {
     // Transfers
     @POST
     suspend fun transferFunds(@Url fullUrl: String, @Body request: ApiRequest): ApiResponse<TransferDataDto>
+
+    @POST
+    suspend fun reconcilePendingTransfers(@Url fullUrl: String, @Body request: ApiRequest): ApiResponse<ReconcileTransfersDataDto>
 
     // Budgets
     @POST

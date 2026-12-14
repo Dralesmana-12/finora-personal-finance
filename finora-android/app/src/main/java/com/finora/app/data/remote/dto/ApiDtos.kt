@@ -293,3 +293,8 @@ data class SyncOfflineItemResultDto(
 data class SyncOfflineResultDataDto(
     val results: List<SyncOfflineItemResultDto> = emptyList()
 )
+
+@Serializable
+data class ReconcileTransfersDataDto(
+    val reconciledEntries: Int = 0
+)

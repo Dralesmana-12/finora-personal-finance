@@ -118,3 +118,51 @@ data class ConnectionTestResult(
     val message: String,
     val latencyMs: Long = 0L
 )
+
+data class TransactionsPage(
+    val transactions: List<Transaction>,
+    val page: Int,
+    val pageSize: Int,
+    val totalItems: Int,
+    val totalPages: Int,
+    val isFromCache: Boolean = false
+)
+
+data class TransactionFilter(
+    val query: String = "",
+    val transactionType: String? = null,
+    val categoryId: String? = null,
+    val accountId: String? = null,
+    val startDate: String? = null,
+    val endDate: String? = null
+)
+
+data class LargestExpense(
+    val transactionId: String,
+    val description: String,
+    val categoryName: String,
+    val amount: Long,
+    val date: String
+)
+
+data class FinancialInsights(
+    val largestExpense: LargestExpense?,
+    val averageDailyExpense: Long,
+    val savingsRatePercentage: Double,
+    val cashFlowStatus: String
+)
+
+data class FinancialReport(
+    val period: DateFilter,
+    val startDate: String,
+    val endDate: String,
+    val totalBalance: Long,
+    val totalIncome: Long,
+    val totalExpense: Long,
+    val cashFlow: Long,
+    val accounts: List<Account>,
+    val expenseDistribution: List<CategoryDistributionItem>,
+    val incomeDistribution: List<CategoryDistributionItem>,
+    val budgetSummary: List<BudgetSummaryItem>,
+    val insights: FinancialInsights
+)

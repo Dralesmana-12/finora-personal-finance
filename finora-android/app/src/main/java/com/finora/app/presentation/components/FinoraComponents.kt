@@ -291,3 +291,66 @@ fun ErrorStateView(
         }
     }
 }
+
+fun parseHexColor(hex: String, fallback: Color = FinoraSecondary): Color {
+    return runCatching {
+        val cleaned = hex.trim().removePrefix("#")
+        val parsed = cleaned.toLong(16)
+        when (cleaned.length) {
+            6 -> Color(0xFF000000L or parsed)
+            8 -> Color(parsed)
+            else -> fallback
+        }
+    }.getOrElse { fallback }
+}
+
+@androidx.compose.material3.OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun FinoraDatePickerDialog(
+    initialDateYmd: String,
+    onDateSelected: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val initialMillis = rememberSafeUtcMillis(initialDateYmd)
+    val pickerState = androidx.compose.material3.rememberDatePickerState(
+        initialSelectedDateMillis = initialMillis
+    )
+    androidx.compose.material3.DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            androidx.compose.material3.TextButton(
+                onClick = {
+                    val selectedMillis = pickerState.selectedDateMillis
+                    if (selectedMillis != null) {
+                        val localDate = java.time.Instant.ofEpochMilli(selectedMillis)
+                            .atZone(java.time.ZoneOffset.UTC)
+                            .toLocalDate()
+                        onDateSelected(localDate.format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE))
+                    }
+                    onDismiss()
+                }
+            ) {
+                Text("Pilih")
+            }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = onDismiss) {
+                Text("Batal")
+            }
+        }
+    ) {
+        androidx.compose.material3.DatePicker(state = pickerState)
+    }
+}
+
+private fun rememberSafeUtcMillis(dateYmd: String): Long {
+    return runCatching {
+        val localDate = java.time.LocalDate.parse(
+            dateYmd.trim(),
+            java.time.format.DateTimeFormatter.ISO_LOCAL_DATE
+        )
+        localDate.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+    }.getOrElse {
+        java.time.LocalDate.now().atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+    }
+}

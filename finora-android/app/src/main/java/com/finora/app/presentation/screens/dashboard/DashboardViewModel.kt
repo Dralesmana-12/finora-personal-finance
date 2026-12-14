@@ -6,6 +6,7 @@ import com.finora.app.data.local.dao.PendingOperationDao
 import com.finora.app.data.local.preferences.UserPreferencesDataStore
 import com.finora.app.domain.model.DashboardSummary
 import com.finora.app.domain.model.DateFilter
+import com.finora.app.domain.repository.FinanceRepository
 import com.finora.app.domain.usecase.GetDashboardUseCase
 import com.finora.app.utils.NetworkMonitor
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,8 +30,9 @@ data class DashboardUiState(
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val getDashboardUseCase: GetDashboardUseCase,
+    private val financeRepository: FinanceRepository,
     private val preferences: UserPreferencesDataStore,
-    networkMonitor: NetworkMonitor,
+    private val networkMonitor: NetworkMonitor,
     pendingOperationDao: PendingOperationDao
 ) : ViewModel() {
 
@@ -52,7 +54,6 @@ class DashboardViewModel @Inject constructor(
 
     fun onSelectPeriod(period: DateFilter) {
         if (period == DateFilter.CUSTOM) {
-            // Custom date picker dialog handled in Phase 3/4
             return
         }
         _uiState.update { it.copy(selectedPeriod = period) }
@@ -77,6 +78,9 @@ class DashboardViewModel @Inject constructor(
                     isRefreshing = isRefresh,
                     errorMessage = null
                 )
+            }
+            if (networkMonitor.isCurrentlyOnline()) {
+                financeRepository.syncPendingTransactions()
             }
             getDashboardUseCase(period)
                 .onSuccess { summary ->
