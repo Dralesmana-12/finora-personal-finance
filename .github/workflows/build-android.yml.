@@ -1,0 +1,67 @@
+name: Build FINORA Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: finora-android
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Cache debug keystore (keeps SHA-1 consistent across builds)
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: finora-debug-keystore-v1
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Generate local.properties from GitHub Secrets
+        shell: bash
+        run: |
+          {
+            echo "sdk.dir=${ANDROID_HOME}"
+            echo "FINORA_WEB_CLIENT_ID=${{ secrets.FINORA_WEB_CLIENT_ID }}"
+            echo "FINORA_GAS_WEB_APP_URL=${{ secrets.FINORA_GAS_WEB_APP_URL }}"
+          } > local.properties
+
+      - name: Run Unit Tests & Build Debug APK
+        run: gradle testDebugUnitTest assembleDebug --no-daemon
+
+      - name: Extract APK SHA-1 Fingerprint for Google Sign-In
+        shell: bash
+        run: |
+          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          SHA1=$(keytool -printcert -jarfile "$APK_PATH" | grep -m1 "SHA1:" | sed 's/.*SHA1: *//')
+          echo "## FINORA Debug APK Berhasil Di-build" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Package Name**: \`com.finora.app\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **SHA-1 Fingerprint** (tempel ke Google Cloud Console Android OAuth Client ID): \`${SHA1}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "SHA1=${SHA1}"
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: finora-debug-apk
+          path: finora-android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
