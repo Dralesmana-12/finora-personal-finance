@@ -55,12 +55,24 @@ jobs:
       - name: Extract APK SHA-1 Fingerprint for Google Sign-In
         shell: bash
         run: |
-          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
-          SHA1=$(keytool -printcert -jarfile "$APK_PATH" | grep -m1 "SHA1:" | sed 's/.*SHA1: *//')
-          echo "## FINORA Debug APK Berhasil Di-build" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Package Name**: \`com.finora.app\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **SHA-1 Fingerprint** (tempel ke Google Cloud Console Android OAuth Client ID): \`${SHA1}\`" >> "$GITHUB_STEP_SUMMARY"
+          SHA1=""
+          if [ -f "$HOME/.android/debug.keystore" ]; then
+            CERT_INFO=$(keytool -list -v -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android -keypass android || true)
+            SHA1=$(printf '%s\n' "$CERT_INFO" | grep -m1 "SHA1:" | sed 's/.*SHA1: *//' || true)
+          fi
+          if [ -z "$SHA1" ]; then
+            APKSIGNER=$(find "${ANDROID_SDK_DIR}/build-tools" -name apksigner 2>/dev/null | head -n1)
+            if [ -n "$APKSIGNER" ]; then
+              CERT_INFO=$("$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk || true)
+              SHA1=$(printf '%s\n' "$CERT_INFO" | grep -i -m1 "SHA-1 digest:" | sed 's/.*: *//' || true)
+            fi
+          fi
+          {
+            echo "## FINORA Debug APK Berhasil Di-build"
+            echo ""
+            echo "- **Package Name**: \`com.finora.app\`"
+            echo "- **SHA-1 Fingerprint** (tempel ke Google Cloud Console Android OAuth Client ID): \`${SHA1}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
           echo "SHA1=${SHA1}"
 
       - name: Upload Debug APK Artifact
